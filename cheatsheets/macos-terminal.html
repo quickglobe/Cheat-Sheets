@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>macOS Terminal Cheat Sheet</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d63555'/%3E%3Cpath d='M8 8l10 8-10 8' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cline x1='20' y1='24' x2='26' y2='24' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cheatsheet.css">
+</head>
+<body>
+
+<nav>
+  <a href="../index.html" class="logo">macOS Files</a>
+  <button class="nav-btn" onclick="scrollToSection('navigate')">Navigate</button>
+  <button class="nav-btn" onclick="scrollToSection('inspect')">Inspect</button>
+  <button class="nav-btn" onclick="scrollToSection('create')">Create</button>
+  <button class="nav-btn" onclick="scrollToSection('copymove')">Copy &amp; Move</button>
+  <button class="nav-btn" onclick="scrollToSection('delete')">Delete</button>
+  <button class="nav-btn" onclick="scrollToSection('find')">Find</button>
+  <button class="nav-btn" onclick="scrollToSection('perms')">Permissions</button>
+  <button class="nav-btn" onclick="scrollToSection('gotchas')">macOS Gotchas</button>
+</nav>
+
+<div class="container">
+  <div class="hero">
+    <h1>macOS Terminal — Files &amp; Directories</h1>
+    <p>A working reference for moving around, inspecting, and managing files from the macOS command line. Assumes the default <code>zsh</code> shell and BSD userland.</p>
+  </div>
+
+  <!-- NAVIGATE -->
+  <section id="navigate">
+    <div class="section-label">Section 01</div>
+    <h2>Navigating the filesystem</h2>
+    <p>Everything hangs off the root <code>/</code>. Your home directory is <code>~</code> (i.e. <code>/Users/yourname</code>).</p>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup><col style="width:34%"></colgroup>
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>pwd</code></td><td>Print the current working directory (where am I?).</td></tr>
+          <tr><td><code>cd ~/Documents</code></td><td>Change directory. Bare <code>cd</code> goes home.</td></tr>
+          <tr><td><code>cd -</code></td><td>Jump back to the previous directory you were in.</td></tr>
+          <tr><td><code>cd ..</code></td><td>Go up one level. <code>cd ../..</code> goes up two.</td></tr>
+          <tr><td><code>ls</code></td><td>List the current directory's contents.</td></tr>
+          <tr><td><code>open .</code></td><td>Open the current directory in Finder.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Reading a path</h3>
+    <ul class="styled">
+      <li><strong>Absolute</strong> — starts with <code>/</code>, e.g. <code>/Users/sam/notes.txt</code>. Unambiguous from anywhere.</li>
+      <li><strong>Relative</strong> — resolved from where you currently are, e.g. <code>./src</code> or <code>../sibling</code>.</li>
+      <li><strong><code>~</code></strong> — your home. <code>~sam</code> expands to another user's home.</li>
+      <li><strong><code>.</code></strong> = here, <strong><code>..</code></strong> = one level up.</li>
+    </ul>
+
+    <div class="tip blue">
+      <div class="tip-label">Remember</div>
+      Drag any file or folder from Finder onto a Terminal window and macOS pastes its full, properly-escaped path. Great for long or space-filled paths.
+    </div>
+
+    <div class="tip">
+      <div class="tip-label">Pro Tip</div>
+      Press <code>Tab</code> to autocomplete names as you type. Hit it twice to list all matching candidates. This is also your first line of defence against typos in destructive commands.
+    </div>
+  </section>
+
+  <!-- INSPECT -->
+  <section id="inspect">
+    <div class="section-label">Section 02</div>
+    <h2>Inspecting &amp; listing</h2>
+    <p><code>ls</code> flags stack, so <code>ls -lah</code> = long + all + human sizes.</p>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup><col style="width:30%"></colgroup>
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ls -l</code></td><td>Long format: permissions, owner, size, date.</td></tr>
+          <tr><td><code>ls -a</code></td><td>Show hidden dotfiles (e.g. <code>.zshrc</code>).</td></tr>
+          <tr><td><code>ls -lah</code></td><td>The everyday workhorse: long, all, human-readable sizes.</td></tr>
+          <tr><td><code>ls -lt</code> / <code>ls -ltr</code></td><td>Sort by modified time (newest first / oldest last with <code>r</code>).</td></tr>
+          <tr><td><code>ls -lS</code></td><td>Sort by file size, largest first.</td></tr>
+          <tr><td><code>ls -R</code></td><td>Recurse into every subdirectory.</td></tr>
+          <tr><td><code>ls -G</code></td><td>Colourise output (BSD flag; GNU uses <code>--color</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Beyond ls</h3>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab(event,'insp-content')">Content</button>
+      <button class="tab-btn" onclick="showTab(event,'insp-meta')">Metadata</button>
+      <button class="tab-btn" onclick="showTab(event,'insp-size')">Size / counts</button>
+    </div>
+    <div id="insp-content" class="tab-panel active">
+      <ul class="styled">
+        <li><code>cat file.txt</code> — dump the whole file to the screen.</li>
+        <li><code>less file.txt</code> — scrollable pager; <code>q</code> to quit, <code>/</code> to search.</li>
+        <li><code>head -n 20 file</code> / <code>tail -n 20 file</code> — first / last 20 lines.</li>
+        <li><code>tail -f log.txt</code> — follow a file live as it grows.</li>
+        <li><code>qlmanage -p file</code> — Quick Look preview from the terminal.</li>
+      </ul>
+    </div>
+    <div id="insp-meta" class="tab-panel">
+      <ul class="styled">
+        <li><code>file image.dat</code> — guess a file's real type from its contents, not its extension.</li>
+        <li><code>stat -x file</code> — human-friendly size, timestamps, permissions (BSD <code>-x</code>).</li>
+        <li><code>mdls file</code> — dump every Spotlight metadata attribute (macOS-specific).</li>
+      </ul>
+    </div>
+    <div id="insp-size" class="tab-panel">
+      <ul class="styled">
+        <li><code>du -sh folder</code> — total size of a folder, human-readable.</li>
+        <li><code>du -sh *</code> — size of each item in the current directory.</li>
+        <li><code>df -h</code> — free space per mounted disk.</li>
+        <li><code>wc -l file</code> — count lines. <code>wc -w</code> counts words.</li>
+      </ul>
+    </div>
+
+    <div class="tip gold">
+      <div class="tip-label">When to Use</div>
+      <code>tree</code> gives a lovely nested view but isn't installed by default — <code>brew install tree</code>. For a quick built-in alternative, <code>find . -maxdepth 2</code> shows structure without extra software.
+    </div>
+  </section>
+
+  <!-- CREATE -->
+  <section id="create">
+    <div class="section-label">Section 03</div>
+    <h2>Creating files &amp; directories</h2>
+    <p>Two commands cover almost everything: <code>touch</code> for files, <code>mkdir</code> for folders.</p>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup><col style="width:40%"></colgroup>
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>touch notes.txt</code></td><td>Create an empty file (or update an existing file's timestamp).</td></tr>
+          <tr><td><code>mkdir project</code></td><td>Make a directory.</td></tr>
+          <tr><td><code>mkdir -p a/b/c</code></td><td>Create nested dirs, making parents as needed. No error if they already exist.</td></tr>
+          <tr><td><code>echo "hi" &gt; f.txt</code></td><td>Write text to a file, <strong>overwriting</strong> it.</td></tr>
+          <tr><td><code>echo "hi" &gt;&gt; f.txt</code></td><td><strong>Append</strong> text to a file instead of overwriting.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Brace expansion — create many at once</h3>
+    <div class="code-block">mkdir -p project/{src,tests,docs}
+touch src/{main,utils,config}.js</div>
+    <p>The shell expands <code>{a,b,c}</code> before running the command, so the two lines above make three folders and three files in one shot.</p>
+
+    <div class="tip red">
+      <div class="tip-label">Watch Out</div>
+      A single <code>&gt;</code> silently clobbers an existing file — no warning, no undo. When in doubt use <code>&gt;&gt;</code> to append, or set <code>set -o noclobber</code> in zsh to make <code>&gt;</code> refuse to overwrite.
+    </div>
+  </section>
+
+  <!-- COPY & MOVE -->
+  <section id="copymove">
+    <div class="section-label">Section 04</div>
+    <h2>Copying, moving &amp; renaming</h2>
+    <p>On macOS there's no separate "rename" command — <code>mv</code> does both moving and renaming.</p>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup><col style="width:40%"></colgroup>
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>cp a.txt b.txt</code></td><td>Copy a file to a new name.</td></tr>
+          <tr><td><code>cp -R folder dest/</code></td><td>Copy a folder and its contents (BSD uses <code>-R</code>, not <code>-r</code>, for directories).</td></tr>
+          <tr><td><code>cp -a src dest</code></td><td>Archive copy — preserves permissions, timestamps, symlinks.</td></tr>
+          <tr><td><code>mv old.txt new.txt</code></td><td>Rename a file (same directory).</td></tr>
+          <tr><td><code>mv file.txt ~/Desktop/</code></td><td>Move a file into another directory.</td></tr>
+          <tr><td><code>ditto src dest</code></td><td>macOS copy that faithfully preserves resource forks &amp; metadata.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Batch rename</h3>
+    <p>The Linux <code>rename</code> command isn't on macOS by default. Use a shell loop, or install one via Homebrew (<code>brew install rename</code>).</p>
+    <div class="code-block"># Add a .bak extension to every .txt file
+for f in *.txt; do mv "$f" "$f.bak"; done</div>
+
+    <div class="tip">
+      <div class="tip-label">Pro Tip</div>
+      Add <code>-i</code> to <code>cp</code> or <code>mv</code> (<code>cp -i</code>, <code>mv -i</code>) and they'll prompt before overwriting an existing file. Add <code>-v</code> for verbose output so you can see exactly what happened.
+    </div>
+
+    <div class="tip blue">
+      <div class="tip-label">Remember</div>
+      Always quote paths that might contain spaces: <code>mv "My File.txt" dest/</code>. Unquoted, the shell treats each word as a separate argument.
+    </div>
+  </section>
+
+  <!-- DELETE -->
+  <section id="delete">
+    <div class="section-label">Section 05</div>
+    <h2>Deleting — carefully</h2>
+    <p><code>rm</code> does <strong>not</strong> move things to the Trash. It unlinks them permanently. There is no undo.</p>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup><col style="width:34%"></colgroup>
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>rm file.txt</code></td><td>Delete a file, permanently.</td></tr>
+          <tr><td><code>rm -i file.txt</code></td><td>Prompt for confirmation before each deletion.</td></tr>
+          <tr><td><code>rmdir emptydir</code></td><td>Remove a directory — but only if it's already empty.</td></tr>
+          <tr><td><code>rm -r folder</code></td><td>Recursively delete a folder and everything inside it.</td></tr>
+          <tr><td><code>rm -rf folder</code></td><td>Recursive + force. No prompts, no errors on missing files. Dangerous.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip red">
+      <div class="tip-label">Watch Out — the classic footgun</div>
+      A stray space turns <code>rm -rf ./build</code> into <code>rm -rf / build</code>, which starts deleting the entire disk. Double-check the path before pressing Return, and never blindly copy an <code>rm -rf</code> from the internet. Type the path, then <code>Tab</code>-complete it so the shell confirms it exists.
+    </div>
+
+    <h3>Sending things to the Trash instead</h3>
+    <p>If you'd rather recover mistakes, don't use <code>rm</code>. Move things to the Trash:</p>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab(event,'del-builtin')">Built-in (macOS 15+)</button>
+      <button class="tab-btn" onclick="showTab(event,'del-brew')">Homebrew</button>
+    </div>
+    <div id="del-builtin" class="tab-panel active">
+      <div class="code-block">trash file.txt folder/</div>
+      <p>A built-in <code>trash</code> command ships with <strong>macOS 15 (Sequoia)</strong> and later. It was <em>not</em> present on Sonoma or earlier, despite what some man pages claim. Note that Finder's window display can briefly glitch after using it, though the file does end up in the Trash correctly.</p>
+    </div>
+    <div id="del-brew" class="tab-panel">
+      <div class="code-block">brew install trash
+trash file.txt</div>
+      <p>On older macOS versions, or if you want a more polished tool, install a third-party <code>trash</code> via Homebrew. Some people alias <code>rm</code> to it, but be cautious — that trains muscle memory that breaks on other machines where <code>rm</code> is still permanent.</p>
+    </div>
+
+    <div class="tip gold">
+      <div class="tip-label">Caveat</div>
+      The GUI Trash lives at <code>~/.Trash</code>. You <em>can</em> see it in the terminal, but let Finder manage it — manually poking at its internals can confuse the "Put Back" bookkeeping.
+    </div>
+  </section>
+
+  <!-- FIND -->
+  <section id="find">
+    <div class="section-label">Section 06</div>
+    <h2>Finding files</h2>
+    <p>Two very different tools: <code>find</code> walks the directory tree live; <code>mdfind</code> queries Spotlight's pre-built index (much faster, macOS-only).</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="num">1</div>
+        <strong>find — by name</strong>
+        <span><code>find . -name "*.pdf"</code> searches the current tree. Use <code>-iname</code> for case-insensitive.</span>
+      </div>
+      <div class="card">
+        <div class="num">2</div>
+        <strong>find — by type / size</strong>
+        <span><code>find . -type d</code> for directories only; <code>find . -size +100M</code> for files over 100 MB.</span>
+      </div>
+      <div class="card">
+        <div class="num">3</div>
+        <strong>find — act on results</strong>
+        <span><code>find . -name "*.tmp" -delete</code>, or <code>-exec cmd {} \;</code> to run a command per match.</span>
+      </div>
+      <div class="card">
+        <div class="num">4</div>
+        <strong>mdfind — Spotlight</strong>
+        <span><code>mdfind "quarterly report"</code> searches names <em>and</em> contents instantly across your indexed disk.</span>
+      </div>
+    </div>
+
+    <h3>Searching inside files</h3>
+    <div class="code-block"># Find which files contain a string (recursive, with line numbers)
+grep -rn "TODO" .
+
+# Case-insensitive, show only the matching filenames
+grep -ril "api_key" .</div>
+
+    <div class="tip gold">
+      <div class="tip-label">When to Use Which</div>
+      Reach for <code>mdfind</code> for quick "where did I put that document" searches — it's near-instant. Use <code>find</code> when you need precise control (depth, permissions, timestamps) or you're searching a folder Spotlight doesn't index, like a system directory or an external volume.
+    </div>
+  </section>
+
+  <!-- PERMISSIONS -->
+  <section id="perms">
+    <div class="section-label">Section 07</div>
+    <h2>Permissions &amp; ownership</h2>
+    <p>The first column of <code>ls -l</code> is a 10-character permission string. Learn to read it and <code>chmod</code> becomes obvious.</p>
+
+    <h3>Reading <code>-rwxr-xr--</code></h3>
+    <ul class="styled">
+      <li><strong>Char 1</strong> — type: <code>-</code> file, <code>d</code> directory, <code>l</code> symlink.</li>
+      <li><strong>Chars 2–4</strong> — <strong>owner</strong> permissions: read / write / execute.</li>
+      <li><strong>Chars 5–7</strong> — <strong>group</strong> permissions.</li>
+      <li><strong>Chars 8–10</strong> — <strong>everyone else</strong>.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <colgroup><col style="width:30%"></colgroup>
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>chmod +x script.sh</code></td><td>Make a file executable (for its owner and beyond, per current bits).</td></tr>
+          <tr><td><code>chmod 644 file</code></td><td>Owner read/write; group &amp; others read-only. Typical for documents.</td></tr>
+          <tr><td><code>chmod 755 dir</code></td><td>Owner full; others read/execute. Typical for folders &amp; scripts.</td></tr>
+          <tr><td><code>chmod -R 755 folder</code></td><td>Apply recursively to everything inside.</td></tr>
+          <tr><td><code>chown user file</code></td><td>Change the owner (usually needs <code>sudo</code>).</td></tr>
+          <tr><td><code>chown user:group file</code></td><td>Change owner and group together.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The numbers, decoded</h3>
+    <p>Each digit sums: read = 4, write = 2, execute = 1. So <code>7</code> = rwx, <code>6</code> = rw-, <code>5</code> = r-x, <code>4</code> = r--.</p>
+
+    <div class="tip red">
+      <div class="tip-label">Watch Out</div>
+      Never <code>chmod 777</code> as a fix for "permission denied" — it makes a file writable by everyone on the system, a real security hole. The correct fix is almost always <code>chown</code> to the right owner, or <code>644</code>/<code>755</code>.
+    </div>
+  </section>
+
+  <!-- GOTCHAS -->
+  <section id="gotchas">
+    <div class="section-label">Section 08</div>
+    <h2>macOS-specific gotchas</h2>
+    <p>macOS isn't Linux. These are the differences that trip people up.</p>
+
+    <h3>BSD tools, not GNU</h3>
+    <p>macOS ships BSD versions of <code>ls</code>, <code>sed</code>, <code>find</code>, etc. Flags you copied from a Linux tutorial may differ or fail.</p>
+    <p>Want the GNU versions? <code>brew install coreutils gnu-sed</code> installs them prefixed with <code>g</code> (<code>gls</code>, <code>gsed</code>).</p>
+    <div class="table-wrap">
+      <table>
+        <colgroup><col style="width:50%"></colgroup>
+        <thead>
+          <tr><th>Linux (GNU)</th><th>macOS (BSD) equivalent</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>cp -r</code> (works)</td><td><code>cp -R</code> (the documented flag)</td></tr>
+          <tr><td><code>sed -i 's/a/b/' f</code></td><td><code>sed -i '' 's/a/b/' f</code> (needs an empty backup arg)</td></tr>
+          <tr><td><code>ls --color</code></td><td><code>ls -G</code></td></tr>
+          <tr><td><code>stat -c</code></td><td><code>stat -f</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Case-insensitive filesystem (usually)</h3>
+    <div class="tip gold">
+      <div class="tip-label">Caveat</div>
+      The default APFS volume is case-<em>insensitive</em> but case-<em>preserving</em>. <code>File.txt</code> and <code>file.txt</code> are treated as the same file — a nasty surprise if you push to a case-sensitive Linux server or Git repo where they're distinct.
+    </div>
+
+    <h3>The invisible clutter: <code>.DS_Store</code></h3>
+    <p>Finder drops a hidden <code>.DS_Store</code> file into folders it displays. Harmless locally, annoying in Git. Clean up with:</p>
+    <div class="code-block">find . -name ".DS_Store" -delete</div>
+
+    <h3>Extended attributes &amp; quarantine</h3>
+    <p>Downloaded files carry a "quarantine" flag that triggers Gatekeeper warnings. Inspect and strip extended attributes with <code>xattr</code>:</p>
+    <div class="code-block">xattr file                      # list attributes
+xattr -d com.apple.quarantine file   # remove the download flag
+xattr -cr folder                # clear all attributes, recursively</div>
+
+    <h3>Handy macOS-only commands</h3>
+    <ul class="styled">
+      <li><code>open file</code> — open in the default app. <code>open -a Preview img.png</code> picks the app.</li>
+      <li><code>open .</code> — reveal the current folder in Finder.</li>
+      <li><code>pbcopy</code> / <code>pbpaste</code> — pipe to/from the clipboard, e.g. <code>cat key.txt | pbcopy</code>.</li>
+      <li><code>caffeinate</code> — keep the Mac awake while a long command runs.</li>
+    </ul>
+
+    <div class="tip">
+      <div class="tip-label">Pro Tip</div>
+      <code>man &lt;command&gt;</code> opens the manual for any tool, and it's the BSD manual — so it matches your actual system, unlike a random web page. Press <code>q</code> to quit, <code>/</code> to search inside it.
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  macOS Terminal — Files &amp; Directories Cheat Sheet · Built with Claude · July 2026<br>
+  Verify version-specific behaviour with <a href="https://ss64.com/mac/" target="_blank">ss64.com/mac</a> or your local <code>man</code> pages.
+</footer>
+
+<script src="cheatsheet.js"></script>
+</body>
+</html>
