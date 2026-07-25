@@ -13,6 +13,9 @@ Each cheatsheet is a self-contained HTML file with a fixed nav, smooth scroll, r
 | [LLM Reasoning vs Non-Reasoning](cheatsheets/llm-reasoning.html) | When to use reasoning models vs larger non-reasoning models |
 | [Bash Scripting Basics](cheatsheets/bash.html) | Shell scripting fundamentals for a Windows-background user |
 | [Tailscale vs Traditional VPN](cheatsheets/tailscale-vpn.html) | How VPNs and Tailscale work, and when to use each |
+| [Markdown](cheatsheets/markdown.html) | Complete Markdown syntax reference and common mistakes |
+| [GitHub](cheatsheets/github.html) | Git and GitHub for everyday use — branches, merges, PRs |
+| [macOS Terminal — Files & Directories](cheatsheets/macos-terminal.html) | File and directory handling from the macOS command line |
 
 ## Design System
 
